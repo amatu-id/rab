@@ -447,7 +447,8 @@ let S=LS.get('rab-current-v1');
 if(!S||!S.I)S=fresh();
 normS();
 let tab=LS.get('rab-tab')||'ringkas', open=new Set();
-let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>LS.set('rab-current-v1',S),250)}
+let saveT=0;function saveNow(){if(!saveT)return;clearTimeout(saveT);saveT=0;LS.set('rab-current-v1',S)}function save(){clearTimeout(saveT);saveT=setTimeout(saveNow,250)}
+addEventListener('pagehide',saveNow);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
 
 /* ---------- Format angka ---------- */
 const num=v=>{if(typeof v=='number')return isFinite(v)?v:0;const x=parseFloat(String(v).replace(/\./g,'').replace(',','.'));return isFinite(x)?x:0};
